@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPSMUN 3.0 — Check In</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1f10;--green:#1D9E75;--gold:#D4AF37;--white:#F5F0E8;--muted:#8aab96;--bdr:rgba(29,158,117,.3)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Montserrat',sans-serif}
+
+/* GATE POSTER (large display) */
+.gate-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 30%,#0f3020 0%,#0a1f10 70%)}
+.gate-card{background:rgba(10,31,16,.9);border:2px solid rgba(29,158,117,.45);border-radius:6px;padding:50px 44px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 100px rgba(29,158,117,.09)}
+.gate-icon{font-size:3.5rem;margin-bottom:16px}
+.gate-title{font-family:'Cinzel',serif;font-size:2.6rem;font-weight:900;color:var(--green);letter-spacing:.08em;line-height:1;margin-bottom:8px}
+.gate-sub{font-size:.75rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:32px}
+.gate-inst{font-size:.9rem;color:var(--white);line-height:1.8;margin-bottom:28px}
+.gate-inst strong{color:var(--green)}
+
+/* LOGIN FORM (after scan) */
+.login-section{display:none}
+.login-section.show{display:block}
+.linp{width:100%;padding:15px 16px;background:rgba(29,158,117,.07);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:1rem;outline:none;margin-bottom:12px;transition:border-color .3s;text-align:center}
+.linp:focus{border-color:var(--green)}
+.linp::placeholder{color:rgba(138,171,150,.4)}
+.lbtn{width:100%;padding:16px;background:var(--green);border:none;border-radius:2px;font-family:'Cinzel',serif;font-size:.9rem;font-weight:700;letter-spacing:.2em;color:#0a1f10;cursor:pointer;transition:all .2s}
+.lbtn:hover{background:#25c48f}
+.lbtn:disabled{opacity:.6;cursor:not-allowed}
+
+/* RESULT */
+.result{display:none;padding:28px;border-radius:3px;margin-top:20px;text-align:center}
+.result.show{display:block}
+.result.ok{background:rgba(29,158,117,.12);border:1px solid rgba(29,158,117,.35)}
+.result.err{background:rgba(224,85,85,.08);border:1px solid rgba(224,85,85,.3)}
+.res-icon{font-size:2.5rem;margin-bottom:10px}
+.res-name{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--white);margin-bottom:4px}
+.res-detail{font-size:.78rem;color:var(--muted);line-height:1.6}
+.res-time{font-size:.9rem;font-weight:600;color:var(--green);margin-top:8px}
+.lerr{color:#e07777;font-size:.78rem;margin-top:10px;display:none}
+.lerr.show{display:block}
+.back-btn{margin-top:18px;background:none;border:1px solid var(--bdr);border-radius:2px;color:var(--muted);padding:9px 22px;font-family:'Montserrat',sans-serif;font-size:.72rem;cursor:pointer;transition:all .2s}
+.back-btn:hover{border-color:var(--green);color:var(--green)}
+.poster-note{margin-top:24px;font-size:.68rem;color:rgba(138,171,150,.4);letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="gate-wrap">
+  <div class="gate-card">
+    <div class="gate-icon">📥</div>
+    <div class="gate-title">CHECK IN</div>
+    <div class="gate-sub">Entry Gate · SPSMUN 3.0 · 2026</div>
+
+    <!-- POSTER STATE -->
+    <div id="posterState">
+      <div class="gate-inst">
+        Scan this page with your phone<br>
+        then enter your <strong>phone number or email</strong><br>
+        to mark your arrival.
+      </div>
+      <button class="lbtn" onclick="showLogin()" style="max-width:280px;margin:0 auto">
+        Tap Here to Check In →
+      </button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="login-section" id="loginSection">
+      <input class="linp" id="credIn" type="text" placeholder="Phone number or email" autocomplete="off">
+      <div class="lerr" id="loginErr">Not found. Check your phone or email.</div>
+      <button class="lbtn" id="ciBtn" onclick="doCheckin()">Mark My Check-In</button>
+      <div class="result" id="result">
+        <div class="res-icon" id="resIcon">✅</div>
+        <div class="res-name" id="resName">—</div>
+        <div class="res-detail" id="resDetail">—</div>
+        <div class="res-time" id="resTime">—</div>
+        <button class="back-btn" onclick="resetForm()">← Another Delegate</button>
+      </div>
+    </div>
+
+    <div class="poster-note" id="posterNote">SPSMUN 3.0 · SPS Chandigarh · 2026</div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+function showLogin() {
+  document.getElementById('posterState').style.display = 'none';
+  document.getElementById('loginSection').classList.add('show');
+  document.getElementById('credIn').focus();
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('credIn').addEventListener('keydown', e=>{
+    if(e.key==='Enter') doCheckin();
+  });
+});
+
+async function doCheckin() {
+  const cred = document.getElementById('credIn').value.trim();
+  if (!cred) return;
+  const btn = document.getElementById('ciBtn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+  document.getElementById('loginErr').classList.remove('show');
+
+  try {
+    // First find the delegate
+    const lr = await fetch(API + '/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ credential: cred })
+    });
+    const ld = await lr.json();
+    if (!lr.ok) { showErr(ld.error||'Not found.'); return; }
+
+    // Then check them in via gate API
+    const gr = await fetch(API + '/api/gate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ delegate_id: ld.delegate.id, type: 'checkin' })
+    });
+    const gd = await gr.json();
+    if (!gr.ok) { showErr(gd.error||'Error.'); return; }
+
+    const d = gd.delegate;
+    showResult(true, d.name, `${d.committee} · ${d.class_name}`, `✅ Checked in at ${d.checkin_time}`);
+  } catch(e) {
+    showErr('Network error. Please try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Mark My Check-In';
+  }
+}
+
+function showErr(msg) {
+  document.getElementById('loginErr').textContent = msg;
+  document.getElementById('loginErr').classList.add('show');
+}
+
+function showResult(ok, name, detail, time) {
+  const r = document.getElementById('result');
+  r.className = `result show ${ok?'ok':'err'}`;
+  document.getElementById('resIcon').textContent = ok ? '✅' : '❌';
+  document.getElementById('resName').textContent = name;
+  document.getElementById('resDetail').textContent = detail;
+  document.getElementById('resTime').textContent = time;
+  document.getElementById('ciBtn').style.display = 'none';
+  document.getElementById('credIn').style.display = 'none';
+}
+
+function resetForm() {
+  document.getElementById('credIn').value = '';
+  document.getElementById('credIn').style.display = 'block';
+  document.getElementById('ciBtn').style.display = 'block';
+  document.getElementById('result').className = 'result';
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('credIn').focus();
+}
+</script>
+</body>
+</html>

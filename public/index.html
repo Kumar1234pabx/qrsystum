@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPSMUN 3.0 — Delegate Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0D2B1F;
+  --mid:     #114734;
+  --green:   #1D9E75;
+  --gold:    #D4AF37;
+  --gold-lt: #E0C889;
+  --dark:    #1A1A1A;
+  --white:   #F5F0E8;
+  --muted:   #8aab96;
+  --card:    rgba(17,71,52,0.45);
+  --bdr:     rgba(212,175,55,0.22);
+  --bdr-hi:  rgba(212,175,55,0.55);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");opacity:.5}
+
+/* ── PAGES ───────────────────────────────────── */
+.page{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;overflow-y:auto;transition:opacity .35s,transform .35s}
+.page.hidden{opacity:0;pointer-events:none;transform:translateY(18px)}
+
+/* ── LOGIN ───────────────────────────────────── */
+#loginPage{align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a4a32 0%,#0D2B1F 70%)}
+.login-box{position:relative;z-index:1;background:rgba(13,43,31,.88);border:1px solid var(--bdr-hi);border-radius:4px;padding:48px 44px;width:min(420px,92vw);box-shadow:0 0 80px rgba(29,158,117,.1),0 0 0 1px rgba(212,175,55,.06) inset;backdrop-filter:blur(20px)}
+.lbrand h1{font-family:'Cinzel',serif;font-size:1.55rem;font-weight:900;color:var(--gold);letter-spacing:.15em;text-align:center}
+.lbrand p{font-size:.62rem;letter-spacing:.3em;color:var(--muted);text-align:center;margin-top:3px;text-transform:uppercase}
+.ornament{text-align:center;margin:18px 0 24px}
+.ornament svg{width:110px;opacity:.32}
+.lbl{font-size:.65rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:7px;display:block}
+.inp{width:100%;padding:14px 16px;background:rgba(29,158,117,.06);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:.9rem;outline:none;transition:border-color .3s,box-shadow .3s;letter-spacing:.02em}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.09)}
+.inp::placeholder{color:rgba(138,171,150,.38)}
+.gbtn{width:100%;padding:15px;margin-top:22px;background:linear-gradient(135deg,var(--gold) 0%,#b8912a 100%);border:none;border-radius:2px;cursor:pointer;font-family:'Cinzel',serif;font-size:.82rem;font-weight:700;letter-spacing:.2em;color:#0D2B1F;text-transform:uppercase;transition:all .3s;position:relative;overflow:hidden}
+.gbtn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.14),transparent)}
+.gbtn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(212,175,55,.28)}
+.gbtn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.err{color:#e07777;font-size:.73rem;margin-top:11px;text-align:center;letter-spacing:.05em;display:none}
+.err.show{display:block}
+
+/* ── DASHBOARD ───────────────────────────────── */
+#dashPage{background:var(--bg)}
+.dh{position:sticky;top:0;z-index:50;background:rgba(13,43,31,.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--bdr);padding:0 18px;display:flex;align-items:center;justify-content:space-between;height:58px}
+.dh-logo{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;color:var(--gold);letter-spacing:.1em}
+.dh-sub{font-size:.55rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+.dchip{display:flex;align-items:center;gap:8px;background:rgba(29,158,117,.1);border:1px solid var(--bdr);border-radius:2px;padding:5px 11px}
+.davatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--mid));display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:.65rem;font-weight:700;color:#0D2B1F}
+.dname{font-size:.72rem;font-weight:600;color:var(--white);max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lout{background:none;border:1px solid rgba(212,175,55,.18);border-radius:2px;color:var(--muted);font-size:.6rem;letter-spacing:.1em;padding:4px 9px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .2s}
+.lout:hover{border-color:var(--gold);color:var(--gold)}
+
+/* TABS */
+.tabs{display:flex;background:rgba(13,43,31,.92);border-bottom:1px solid var(--bdr);position:sticky;top:58px;z-index:40;overflow-x:auto}
+.tabs::-webkit-scrollbar{height:2px}
+.tabs::-webkit-scrollbar-thumb{background:var(--gold)}
+.tab{flex:1;min-width:65px;padding:13px 6px;text-align:center;font-family:'Montserrat',sans-serif;font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .25s;white-space:nowrap}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover:not(.active){color:var(--white)}
+.tab-icon{font-size:.95rem;display:block;margin-bottom:3px}
+
+/* CONTENT */
+.dcontent{padding:18px;max-width:680px;margin:0 auto;padding-bottom:90px}
+.tsec{display:none}
+.tsec.active{display:block;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION TITLE */
+.stitle{font-family:'Cinzel',serif;font-size:.6rem;font-weight:600;letter-spacing:.35em;color:var(--gold);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.stitle::after{content:'';flex:1;height:1px;background:var(--bdr)}
+
+/* DELEGATE CARD */
+.dcard{background:var(--card);border:1px solid var(--bdr);border-radius:3px;padding:22px;margin-bottom:18px;backdrop-filter:blur(10px)}
+.dname-big{font-family:'Cinzel',serif;font-size:1.35rem;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.2}
+.ptag{display:inline-block;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.28);border-radius:2px;padding:3px 9px;font-size:.64rem;font-weight:600;letter-spacing:.1em;color:var(--gold);margin-top:7px}
+.dfields{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
+.df-lbl{font-size:.57rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.df-val{font-size:.82rem;font-weight:500;color:var(--white)}
+
+/* STATUS */
+.vblock{background:var(--card);border:1px solid var(--bdr);border-radius:3px;padding:18px;margin-bottom:18px}
+.vrow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(212,175,55,.07)}
+.vrow:last-child{border-bottom:none}
+.vlbl{font-size:.67rem;letter-spacing:.09em;color:var(--muted)}
+.vval{font-size:.8rem;font-weight:600;color:var(--white);text-align:right}
+.vval.gold{color:var(--gold)}
+.sbadge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.62rem;font-weight:600;letter-spacing:.09em}
+.sbadge.in{background:rgba(29,158,117,.18);border:1px solid rgba(29,158,117,.38);color:#4cd8a0}
+.sbadge.out{background:rgba(224,85,85,.12);border:1px solid rgba(224,85,85,.3);color:#e08080}
+.sbadge.pend{background:rgba(255,180,0,.09);border:1px solid rgba(255,180,0,.28);color:#f0c040}
+.sdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* MAP */
+.map-ph{background:var(--card);border:1px solid var(--bdr);border-radius:3px;padding:36px 18px;text-align:center}
+.map-ph h3{font-family:'Cinzel',serif;color:var(--gold);letter-spacing:.15em;margin-bottom:8px}
+.map-ph p{color:var(--muted);font-size:.77rem;line-height:1.6}
+.map-soon{display:inline-block;margin-top:14px;padding:7px 18px;border:1px solid var(--bdr-hi);border-radius:2px;font-size:.62rem;letter-spacing:.18em;color:var(--gold);text-transform:uppercase}
+.legend{margin-top:18px}.legend-item{display:flex;align-items:center;gap:10px;padding:9px;border-bottom:1px solid rgba(212,175,55,.07)}
+.ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.ltext{font-size:.76rem;color:var(--white)}.lsub{font-size:.62rem;color:var(--muted)}
+
+/* SCHEDULE */
+.sched-item{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid rgba(212,175,55,.05);position:relative}
+.sched-item::before{content:'';position:absolute;left:50px;top:0;bottom:0;width:1px;background:rgba(212,175,55,.07)}
+.stime{font-size:.65rem;font-weight:600;color:var(--muted);width:50px;flex-shrink:0;padding-top:2px}
+.sbody{flex:1}
+.sevent{font-size:.8rem;font-weight:600;color:var(--white);margin-bottom:2px}
+.sloc{font-size:.65rem;color:var(--muted)}
+.stype{display:inline-block;font-size:.55rem;letter-spacing:.1em;padding:2px 7px;border-radius:20px;margin-top:3px;text-transform:uppercase;font-weight:600}
+.t-c{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.28);color:var(--gold)}
+.t-s{background:rgba(29,158,117,.1);border:1px solid rgba(29,158,117,.28);color:#4cd8a0}
+.t-b{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--muted)}
+.t-r{background:rgba(224,150,50,.09);border:1px solid rgba(224,150,50,.28);color:#e0a050}
+
+/* UPDATES */
+.ucard{background:var(--card);border:1px solid var(--bdr);border-radius:3px;padding:16px;margin-bottom:12px}
+.umeta{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.utag{font-size:.57rem;letter-spacing:.12em;padding:2px 8px;border-radius:20px;text-transform:uppercase;font-weight:600}
+.utitle{font-family:'Cinzel',serif;font-size:.82rem;color:var(--white);margin-bottom:5px}
+.ubody{font-size:.73rem;color:var(--muted);line-height:1.6}
+.u-imp{background:rgba(220,80,80,.06);border-color:rgba(220,80,80,.28)!important}
+.grule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.28;margin:22px 0}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:rgba(212,175,55,.28);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="page" id="loginPage">
+  <div class="login-box">
+    <div class="lbrand">
+      <h1>SPSMUN 3.0</h1>
+      <p>The Era of Impact · 2026</p>
+    </div>
+    <div class="ornament">
+      <svg viewBox="0 0 120 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="9" x2="48" y2="9" stroke="#D4AF37" stroke-width=".6"/>
+        <polygon points="60,4 65,9 60,14 55,9" fill="none" stroke="#D4AF37" stroke-width=".7"/>
+        <line x1="72" y1="9" x2="120" y2="9" stroke="#D4AF37" stroke-width=".6"/>
+      </svg>
+    </div>
+    <label class="lbl" for="credInput">Phone Number or Email Address</label>
+    <input class="inp" type="text" id="credInput" placeholder="e.g. 9876543210 or you@email.com" autocomplete="off">
+    <div class="err" id="loginErr">No delegate found. Please check your details.</div>
+    <button class="gbtn" id="loginBtn" onclick="doLogin()">Access My Dashboard</button>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page hidden" id="dashPage">
+  <div class="dh">
+    <div>
+      <div class="dh-logo">SPSMUN 3.0</div>
+      <div class="dh-sub">Delegate Portal · 2026</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px">
+      <div class="dchip">
+        <div class="davatar" id="avatarInit">?</div>
+        <div class="dname" id="headerName">—</div>
+      </div>
+      <button class="lout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('home',this)"><span class="tab-icon">🏛️</span>Home</div>
+    <div class="tab" onclick="switchTab('map',this)"><span class="tab-icon">🗺️</span>Map</div>
+    <div class="tab" onclick="switchTab('schedule',this)"><span class="tab-icon">📅</span>Schedule</div>
+    <div class="tab" onclick="switchTab('updates',this)"><span class="tab-icon">📢</span>Updates</div>
+  </div>
+
+  <div class="dcontent">
+
+    <!-- HOME -->
+    <div class="tsec active" id="tab-home">
+      <div style="padding-top:6px">
+        <div class="stitle">Delegate Identity</div>
+        <div class="dcard">
+          <div class="dname-big" id="d-name">—</div>
+          <div class="ptag" id="d-portfolio">—</div>
+          <div class="dfields">
+            <div><div class="df-lbl">Class</div><div class="df-val" id="d-class">—</div></div>
+            <div><div class="df-lbl">Committee</div><div class="df-val" id="d-committee">—</div></div>
+            <div><div class="df-lbl">Phone</div><div class="df-val" id="d-phone">—</div></div>
+            <div><div class="df-lbl">Email</div><div class="df-val" id="d-email" style="font-size:.7rem;word-break:break-all">—</div></div>
+          </div>
+        </div>
+
+        <div class="stitle">Attendance Status</div>
+        <div class="vblock">
+          <div class="vrow"><div class="vlbl">📍 Venue</div><div class="vval gold">SPS Chandigarh</div></div>
+          <div class="vrow"><div class="vlbl">📅 Date</div><div class="vval" id="d-date">—</div></div>
+          <div class="vrow"><div class="vlbl">⏰ Check-In Status</div>
+            <div class="vval"><span class="sbadge pend" id="ciStatus"><span class="sdot"></span>Not Checked In</span></div>
+          </div>
+          <div class="vrow" id="ciTimeRow" style="display:none">
+            <div class="vlbl">✅ Checked In At</div><div class="vval gold" id="ciTime">—</div>
+          </div>
+          <div class="vrow"><div class="vlbl">🚪 Check-Out Status</div>
+            <div class="vval"><span class="sbadge pend" id="coStatus"><span class="sdot"></span>Not Checked Out</span></div>
+          </div>
+          <div class="vrow" id="coTimeRow" style="display:none">
+            <div class="vlbl">🚪 Checked Out At</div><div class="vval" style="color:#e08080" id="coTime">—</div>
+          </div>
+        </div>
+
+        <div style="font-size:.68rem;color:var(--muted);text-align:center;margin-top:8px">
+          Check-in and check-out are processed at the entry and exit gates by the event staff.
+        </div>
+      </div>
+    </div>
+
+    <!-- MAP -->
+    <div class="tsec" id="tab-map">
+      <div class="stitle">Campus Map</div>
+      <div class="map-ph">
+        <div style="font-size:2.5rem;margin-bottom:12px;opacity:.45">🗺️</div>
+        <h3>Campus Map Coming Soon</h3>
+        <p>The interactive campus map showing all committee rooms, registration desks, and facilities will be uploaded here before the conference.</p>
+        <div class="map-soon">Map will be added shortly</div>
+      </div>
+      <div class="grule"></div>
+      <div class="stitle">Key Locations</div>
+      <div class="legend">
+        <div class="legend-item"><div class="ldot" style="background:#D4AF37"></div><div><div class="ltext">Main Auditorium</div><div class="lsub">Opening & Closing Ceremony</div></div></div>
+        <div class="legend-item"><div class="ldot" style="background:#1D9E75"></div><div><div class="ltext">Committee Rooms</div><div class="lsub">UNSC · UNHRC · DISEC · UNCSW · UNGA · AIPPM · IPL · IP</div></div></div>
+        <div class="legend-item"><div class="ldot" style="background:#4cd8a0"></div><div><div class="ltext">Registration & Entry Gate</div><div class="lsub">Check-in here when you arrive</div></div></div>
+        <div class="legend-item"><div class="ldot" style="background:#e0a050"></div><div><div class="ltext">Dining / Cafeteria</div><div class="lsub">First Floor</div></div></div>
+        <div class="legend-item"><div class="ldot" style="background:#6080e0"></div><div><div class="ltext">Medical Room</div><div class="lsub">Ground Floor · Near Reception</div></div></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="tsec" id="tab-schedule">
+      <div class="stitle">Conference Day Schedule · SPSMUN 3.0 · 2026</div>
+      <div class="sched-item"><div class="stime">8:00<br>AM</div><div class="sbody"><div class="sevent">Gates Open · Registration</div><div class="sloc">📍 Main Entrance</div><span class="stype t-r">Registration</span></div></div>
+      <div class="sched-item"><div class="stime">9:00<br>AM</div><div class="sbody"><div class="sevent">Opening Ceremony</div><div class="sloc">📍 Main Auditorium</div><span class="stype t-c">Ceremony</span></div></div>
+      <div class="sched-item"><div class="stime">10:00<br>AM</div><div class="sbody"><div class="sevent">Committee Session I</div><div class="sloc">📍 Respective Rooms</div><span class="stype t-s">Session</span></div></div>
+      <div class="sched-item"><div class="stime">11:30<br>AM</div><div class="sbody"><div class="sevent">Short Break & Networking</div><div class="sloc">📍 Common Area</div><span class="stype t-b">Break · 20 min</span></div></div>
+      <div class="sched-item"><div class="stime">11:50<br>AM</div><div class="sbody"><div class="sevent">Committee Session II</div><div class="sloc">📍 Respective Rooms</div><span class="stype t-s">Session</span></div></div>
+      <div class="sched-item"><div class="stime">1:15<br>PM</div><div class="sbody"><div class="sevent">Lunch Break</div><div class="sloc">📍 Campus Cafeteria</div><span class="stype t-b">Break · 45 min</span></div></div>
+      <div class="sched-item"><div class="stime">2:00<br>PM</div><div class="sbody"><div class="sevent">Committee Session III</div><div class="sloc">📍 Respective Rooms</div><span class="stype t-s">Session</span></div></div>
+      <div class="sched-item"><div class="stime">3:30<br>PM</div><div class="sbody"><div class="sevent">Break & Refreshments</div><div class="sloc">📍 Common Area</div><span class="stype t-b">Break · 20 min</span></div></div>
+      <div class="sched-item"><div class="stime">3:50<br>PM</div><div class="sbody"><div class="sevent">Committee Session IV · Resolutions</div><div class="sloc">📍 Respective Rooms</div><span class="stype t-s">Session</span></div></div>
+      <div class="sched-item"><div class="stime">5:00<br>PM</div><div class="sbody"><div class="sevent">Closing Ceremony & Awards</div><div class="sloc">📍 Main Auditorium</div><span class="stype t-c">Ceremony</span></div></div>
+      <div class="sched-item"><div class="stime">6:00<br>PM</div><div class="sbody"><div class="sevent">Delegate Departure</div><div class="sloc">📍 Main Gate · Check-Out at exit</div><span class="stype t-r">Checkout</span></div></div>
+    </div>
+
+    <!-- UPDATES -->
+    <div class="tsec" id="tab-updates">
+      <div class="stitle">Official Updates</div>
+      <div class="ucard u-imp">
+        <div class="umeta"><span class="utag" style="background:rgba(220,80,80,.14);border:1px solid rgba(220,80,80,.35);color:#e07070">⚠️ Important</span><span style="font-size:.62rem;color:var(--muted)">Pre-Conference</span></div>
+        <div class="utitle">Arrival Instructions</div>
+        <div class="ubody">Report to the Registration Desk at the Main Gate with your printed ID card and a valid school ID. Registration opens at 8:00 AM. Late arrivals after 9:15 AM may miss the Opening Ceremony.</div>
+      </div>
+      <div class="ucard">
+        <div class="umeta"><span class="utag" style="background:rgba(29,158,117,.12);border:1px solid rgba(29,158,117,.28);color:#4cd8a0">📋 General</span><span style="font-size:.62rem;color:var(--muted)">Pre-Conference</span></div>
+        <div class="utitle">Dress Code</div>
+        <div class="ubody">Western formals are mandatory for all delegates throughout the conference day. Delegates not in proper formals may be asked to leave the conference floor.</div>
+      </div>
+      <div class="ucard">
+        <div class="umeta"><span class="utag" style="background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.28);color:var(--gold)">📱 Phone Policy</span><span style="font-size:.62rem;color:var(--muted)">During Sessions</span></div>
+        <div class="utitle">Phone Usage</div>
+        <div class="ubody">Phones must be on silent during sessions. Recording or photographing proceedings without Secretariat permission is strictly prohibited.</div>
+      </div>
+    </div>
+
+  </div><!-- /dcontent -->
+</div><!-- /dashPage -->
+
+<script>
+const API = ''; // empty = same origin (Vercel)
+let currentDelegate = null;
+let refreshInterval = null;
+
+document.getElementById('credInput').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+async function doLogin() {
+  const cred = document.getElementById('credInput').value.trim();
+  if (!cred) { showErr('Please enter your phone number or email.'); return; }
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Checking…';
+  hideErr();
+  try {
+    const r = await fetch(API + '/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ credential: cred })
+    });
+    const data = await r.json();
+    if (!r.ok) { showErr(data.error || 'Error. Try again.'); return; }
+    openDashboard(data.delegate);
+  } catch(e) {
+    showErr('Network error. Please try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Access My Dashboard';
+  }
+}
+
+function showErr(msg) {
+  const el = document.getElementById('loginErr');
+  el.textContent = msg; el.classList.add('show');
+}
+function hideErr() { document.getElementById('loginErr').classList.remove('show'); }
+
+function openDashboard(d) {
+  currentDelegate = d;
+  populateDash(d);
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('dashPage').classList.remove('hidden');
+  document.getElementById('dashPage').scrollTop = 0;
+  // Poll every 15s so admin changes reflect live
+  clearInterval(refreshInterval);
+  refreshInterval = setInterval(refreshDelegate, 15000);
+}
+
+async function refreshDelegate() {
+  if (!currentDelegate) return;
+  try {
+    const r = await fetch(API + '/api/delegate?id=' + currentDelegate.id);
+    if (r.ok) {
+      const data = await r.json();
+      currentDelegate = data.delegate;
+      populateDash(data.delegate);
+    }
+  } catch(e) {}
+}
+
+function populateDash(d) {
+  document.getElementById('headerName').textContent = d.name;
+  document.getElementById('avatarInit').textContent = d.name.trim().charAt(0).toUpperCase();
+  document.getElementById('d-name').textContent = d.name;
+  document.getElementById('d-portfolio').textContent = d.portfolio || '—';
+  document.getElementById('d-class').textContent = d.class_name || '—';
+  document.getElementById('d-committee').textContent = d.committee || '—';
+  document.getElementById('d-phone').textContent = d.phone || 'Not on record';
+  document.getElementById('d-email').textContent = d.email || 'Not on record';
+  document.getElementById('d-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // Check-in
+  if (d.checkin_time) {
+    document.getElementById('ciStatus').innerHTML = '<span class="sdot"></span>Checked In';
+    document.getElementById('ciStatus').className = 'sbadge in';
+    document.getElementById('ciTimeRow').style.display = 'flex';
+    document.getElementById('ciTime').textContent = d.checkin_time;
+  } else {
+    document.getElementById('ciStatus').innerHTML = '<span class="sdot"></span>Not Checked In';
+    document.getElementById('ciStatus').className = 'sbadge pend';
+    document.getElementById('ciTimeRow').style.display = 'none';
+  }
+  // Check-out
+  if (d.checkout_time) {
+    document.getElementById('coStatus').innerHTML = '<span class="sdot"></span>Checked Out';
+    document.getElementById('coStatus').className = 'sbadge out';
+    document.getElementById('coTimeRow').style.display = 'flex';
+    document.getElementById('coTime').textContent = d.checkout_time;
+  } else {
+    document.getElementById('coStatus').innerHTML = '<span class="sdot"></span>Not Checked Out';
+    document.getElementById('coStatus').className = 'sbadge pend';
+    document.getElementById('coTimeRow').style.display = 'none';
+  }
+}
+
+function doLogout() {
+  clearInterval(refreshInterval);
+  currentDelegate = null;
+  document.getElementById('credInput').value = '';
+  document.getElementById('dashPage').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+  switchTab('home', document.querySelector('.tab'));
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tsec').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+</script>
+</body>
+</html>

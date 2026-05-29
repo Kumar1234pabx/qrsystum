@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPSMUN 3.0 — Admin Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Montserrat:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080f0c;--panel:#0c1a14;--green:#1D9E75;--gdim:#0d3d28;
+  --gold:#D4AF37;--gddim:#5a4510;--red:#e05555;--rdim:#3a1010;
+  --white:#e8f0eb;--muted:#3d7055;--bdr:rgba(29,158,117,.18);--bdrhi:rgba(29,158,117,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px)}
+
+/* AUTH */
+#auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0c2018 0%,#080f0c 100%)}
+.abox{background:rgba(12,26,20,.92);border:1px solid var(--bdrhi);padding:44px 40px;width:min(380px,90vw);border-radius:3px;box-shadow:0 0 60px rgba(29,158,117,.07)}
+.atitle{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--gold);letter-spacing:.2em;text-align:center;margin-bottom:3px}
+.asub{font-size:.6rem;letter-spacing:.25em;color:var(--muted);text-align:center;margin-bottom:28px;text-transform:uppercase}
+.albl{font-size:.62rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:7px;display:block}
+.ainp{width:100%;padding:13px 15px;background:rgba(29,158,117,.05);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Share Tech Mono',monospace;font-size:1.1rem;outline:none;letter-spacing:.2em;transition:border-color .3s}
+.ainp:focus{border-color:var(--green)}
+.abtn{width:100%;margin-top:18px;padding:13px;background:var(--green);border:none;border-radius:2px;font-family:'Cinzel',serif;font-size:.78rem;font-weight:700;letter-spacing:.2em;color:#080f0c;cursor:pointer;transition:all .2s}
+.abtn:hover{background:#25c48f}
+.aerr{color:var(--red);font-size:.7rem;margin-top:9px;text-align:center;display:none}
+.aerr.show{display:block}
+
+/* TERMINAL */
+#terminal{display:none}
+.thead{background:var(--panel);border-bottom:1px solid var(--bdr);padding:11px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tlogo{font-family:'Cinzel',serif;color:var(--gold);font-size:.88rem;letter-spacing:.14em}
+.tstat{display:flex;align-items:center;gap:6px;font-size:.62rem;color:var(--green);letter-spacing:.1em}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.tclock{font-family:'Share Tech Mono',monospace;font-size:.78rem;color:var(--muted)}
+
+/* STATS BAR */
+.sbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 12px 0}
+.sc{background:var(--panel);border:1px solid var(--bdr);border-radius:2px;padding:11px;text-align:center}
+.snum{font-family:'Cinzel',serif;font-size:1.45rem;font-weight:700;line-height:1}
+.slbl{font-size:.53rem;letter-spacing:.13em;color:var(--muted);margin-top:3px;text-transform:uppercase}
+.sg{color:var(--green)}.sr{color:var(--red)}.sgo{color:var(--gold)}.sw{color:var(--white)}
+
+/* TABS */
+.mtabs{display:flex;margin:12px 12px 0;background:var(--panel);border:1px solid var(--bdr);border-radius:3px;overflow:hidden}
+.mtab{flex:1;padding:11px 6px;text-align:center;cursor:pointer;font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;transition:all .2s;color:var(--muted);border:none;background:none}
+.mtab.active{background:var(--green);color:#080f0c;font-weight:700}
+
+/* DELEGATES TABLE */
+.tpanel{margin:12px;background:var(--panel);border:1px solid var(--bdr);border-radius:3px}
+.tph{padding:11px 14px;background:rgba(29,158,117,.07);border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tph-title{font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.18em;color:var(--gold)}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--bdr)}
+.sinp{padding:8px 12px;background:rgba(29,158,117,.05);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:.8rem;outline:none;flex:1;min-width:140px}
+.sinp:focus{border-color:var(--green)}
+.fsel{padding:8px 10px;background:rgba(29,158,117,.05);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:.75rem;outline:none;cursor:pointer}
+.fsel option{background:#0c1a14;color:var(--white)}
+.dl-wrap{overflow-x:auto;max-height:calc(100vh - 340px)}
+table{width:100%;border-collapse:collapse;font-size:.72rem;min-width:800px}
+thead th{padding:8px 10px;background:rgba(0,0,0,.3);color:var(--muted);font-weight:600;letter-spacing:.09em;text-align:left;position:sticky;top:0;white-space:nowrap}
+tbody tr{border-bottom:1px solid rgba(29,158,117,.05);transition:background .1s}
+tbody tr:hover{background:rgba(29,158,117,.04)}
+td{padding:8px 10px;vertical-align:middle}
+.ci-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:.58rem;font-weight:700;letter-spacing:.08em}
+.ci-in{background:rgba(29,158,117,.14);border:1px solid rgba(29,158,117,.32);color:#4cd8a0}
+.ci-out{background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.28);color:#e08080}
+.ci-none{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--muted)}
+.act-btns{display:flex;gap:5px;flex-wrap:wrap}
+.abtn2{padding:4px 9px;border-radius:2px;font-size:.58rem;font-weight:700;letter-spacing:.07em;cursor:pointer;border:1px solid;transition:all .15s;font-family:'Montserrat',sans-serif;white-space:nowrap}
+.b-in{border-color:var(--green);color:var(--green);background:rgba(29,158,117,.07)}
+.b-in:hover{background:var(--green);color:#080f0c}
+.b-out{border-color:var(--red);color:var(--red);background:rgba(224,85,85,.05)}
+.b-out:hover{background:var(--red);color:#fff}
+.b-undo{border-color:var(--muted);color:var(--muted);background:transparent}
+.b-undo:hover{border-color:var(--white);color:var(--white)}
+.b-edit{border-color:var(--gold);color:var(--gold);background:rgba(212,175,55,.06)}
+.b-edit:hover{background:var(--gold);color:#080f0c}
+.b-csv{border-color:var(--gold);color:var(--gold);background:none;padding:5px 12px;font-size:.6rem}
+.b-csv:hover{background:var(--gddim)}
+
+/* EDIT MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#0c1a14;border:1px solid var(--bdrhi);border-radius:3px;padding:28px;width:min(460px,95vw);max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Cinzel',serif;color:var(--gold);letter-spacing:.18em;margin-bottom:20px;font-size:.9rem}
+.mfield{margin-bottom:14px}
+.mfield label{font-size:.6rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:5px}
+.mfield input{width:100%;padding:10px 12px;background:rgba(29,158,117,.05);border:1px solid var(--bdr);border-radius:2px;color:var(--white);font-family:'Montserrat',sans-serif;font-size:.82rem;outline:none}
+.mfield input:focus{border-color:var(--green)}
+.mbtns{display:flex;gap:10px;margin-top:20px}
+.mbtn{flex:1;padding:11px;border-radius:2px;font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;letter-spacing:.15em;cursor:pointer;border:none;transition:all .2s}
+.mbtn-save{background:var(--green);color:#080f0c}
+.mbtn-save:hover{background:#25c48f}
+.mbtn-cancel{background:rgba(255,255,255,.06);color:var(--muted)}
+.mbtn-cancel:hover{color:var(--white)}
+.msuccess{color:#4cd8a0;font-size:.7rem;margin-top:10px;display:none}
+.msuccess.show{display:block}
+
+/* ADD DELEGATE SECTION */
+.add-panel{margin:12px;background:var(--panel);border:1px solid var(--bdr);border-radius:3px;padding:18px}
+.add-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.add-grid .mfield{margin-bottom:0}
+
+/* LOG TABLE */
+.log-wrap{max-height:calc(100vh - 260px);overflow-y:auto}
+.log-filter-row{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bdr);align-items:center;flex-wrap:wrap}
+.lfbtn{padding:4px 11px;font-size:.58rem;letter-spacing:.1em;border-radius:2px;cursor:pointer;border:1px solid var(--bdr);background:none;color:var(--muted);font-family:'Montserrat',sans-serif;transition:all .15s}
+.lfbtn.active{background:var(--gdim);border-color:var(--green);color:var(--green)}
+
+/* TOAST */
+.toast{position:fixed;top:16px;right:16px;z-index:300;padding:12px 20px;border-radius:3px;font-size:.75rem;font-weight:600;letter-spacing:.07em;display:none;animation:slideIn .2s ease}
+.toast.show{display:block}
+.toast.ok{background:#0d3d28;border:1px solid var(--green);color:#4cd8a0}
+.toast.err{background:var(--rdim);border:1px solid var(--red);color:#e08080}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--gdim)}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth">
+  <div class="abox">
+    <div class="atitle">SPSMUN 3.0</div>
+    <div class="asub">Admin Terminal · 2026</div>
+    <label class="albl" for="passIn">Passcode</label>
+    <input class="ainp" type="password" id="passIn" placeholder="••••••••••" autocomplete="off">
+    <div class="aerr" id="authErr">Incorrect passcode.</div>
+    <button class="abtn" onclick="doAuth()">Enter Terminal</button>
+  </div>
+</div>
+
+<!-- TERMINAL -->
+<div id="terminal">
+  <div class="thead">
+    <div><div class="tlogo">⚡ SPSMUN 3.0 · ADMIN</div></div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="tstat"><div class="pdot"></div>LIVE</div>
+      <div class="tclock" id="clk">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="sbar">
+    <div class="sc"><div class="snum sw" id="stTotal">—</div><div class="slbl">Total</div></div>
+    <div class="sc"><div class="snum sg" id="stIn">—</div><div class="slbl">Checked In</div></div>
+    <div class="sc"><div class="snum sr" id="stOut">—</div><div class="slbl">Checked Out</div></div>
+    <div class="sc"><div class="snum sgo" id="stPend">—</div><div class="slbl">Pending</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="mtabs">
+    <button class="mtab active" onclick="setTab('delegates',this)">👥 Delegates</button>
+    <button class="mtab" onclick="setTab('log',this)">📋 Log</button>
+    <button class="mtab" onclick="setTab('add',this)">➕ Add Delegate</button>
+  </div>
+
+  <!-- DELEGATES SECTION -->
+  <div id="sec-delegates">
+    <div class="tpanel">
+      <div class="tph">
+        <div class="tph-title">📋 All Delegates</div>
+        <button class="abtn2 b-csv" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="search-row">
+        <input class="sinp" id="searchIn" type="text" placeholder="Search name, phone, committee, ID…" oninput="renderTable()">
+        <select class="fsel" id="filterStatus" onchange="renderTable()">
+          <option value="all">All Status</option>
+          <option value="in">Checked In</option>
+          <option value="out">Checked Out</option>
+          <option value="none">Not Checked In</option>
+        </select>
+        <select class="fsel" id="filterComm" onchange="renderTable()">
+          <option value="all">All Committees</option>
+        </select>
+      </div>
+      <div class="dl-wrap">
+        <table id="delTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Class</th><th>Committee</th><th>Portfolio</th><th>Phone</th><th>Check-In</th><th>Check-Out</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="delBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG SECTION -->
+  <div id="sec-log" style="display:none">
+    <div class="tpanel">
+      <div class="tph">
+        <div class="tph-title">📋 Attendance Log</div>
+        <span id="logCount" style="font-size:.62rem;color:var(--muted)">0 entries</span>
+      </div>
+      <div class="log-filter-row">
+        <button class="lfbtn active" onclick="setLogF('all',this)">All</button>
+        <button class="lfbtn" onclick="setLogF('CHECK-IN',this)">Check-In</button>
+        <button class="lfbtn" onclick="setLogF('CHECK-OUT',this)">Check-Out</button>
+      </div>
+      <div class="log-wrap">
+        <table id="logTable">
+          <thead><tr><th>#</th><th>Name</th><th>Committee</th><th>Class</th><th>Action</th><th>Time</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD DELEGATE SECTION -->
+  <div id="sec-add" style="display:none">
+    <div class="add-panel">
+      <div class="tph-title" style="margin-bottom:16px">➕ Add New Delegate</div>
+      <div class="add-grid">
+        <div class="mfield"><label>Delegate ID *</label><input id="nid" placeholder="e.g. D200"></div>
+        <div class="mfield"><label>Full Name *</label><input id="nname" placeholder="Name"></div>
+        <div class="mfield"><label>Class</label><input id="nclass" placeholder="e.g. 9th"></div>
+        <div class="mfield"><label>Committee</label><input id="ncomm" placeholder="e.g. UNGA"></div>
+        <div class="mfield"><label>Portfolio</label><input id="nport" placeholder="e.g. UNGA France"></div>
+        <div class="mfield"><label>Phone</label><input id="nphone" placeholder="10-digit number"></div>
+        <div class="mfield" style="grid-column:span 2"><label>Email</label><input id="nemail" placeholder="email@example.com"></div>
+      </div>
+      <button class="abtn2 b-in" style="padding:10px 20px;font-size:.7rem" onclick="addDelegate()">Add Delegate</button>
+      <div class="msuccess" id="addMsg">Delegate added successfully.</div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Delegate</h3>
+    <input type="hidden" id="editId">
+    <div class="mfield"><label>Full Name</label><input id="editName"></div>
+    <div class="mfield"><label>Class</label><input id="editClass"></div>
+    <div class="mfield"><label>Committee</label><input id="editComm"></div>
+    <div class="mfield"><label>Portfolio</label><input id="editPort"></div>
+    <div class="mfield"><label>Phone</label><input id="editPhone"></div>
+    <div class="mfield"><label>Email</label><input id="editEmail"></div>
+    <div class="mbtns">
+      <button class="mbtn mbtn-save" onclick="saveEdit()">Save Changes</button>
+      <button class="mbtn mbtn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+    <div class="msuccess" id="editMsg">Changes saved. Delegate dashboard updated.</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+const PASS = '523698741';
+let delegates = [];
+let logData = [];
+let logFilter = 'all';
+
+// ── AUTH ──────────────────────────────────────────
+document.getElementById('passIn').addEventListener('keydown', e => { if(e.key==='Enter') doAuth(); });
+function doAuth() {
+  if (document.getElementById('passIn').value === PASS) {
+    document.getElementById('auth').style.display = 'none';
+    document.getElementById('terminal').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('authErr').classList.add('show');
+    setTimeout(()=>document.getElementById('authErr').classList.remove('show'), 2500);
+  }
+}
+
+// ── INIT ──────────────────────────────────────────
+async function init() {
+  startClock();
+  await loadDelegates();
+  await loadStats();
+  await loadLog();
+  setInterval(()=>{ loadStats(); }, 20000);
+}
+
+function startClock() {
+  setInterval(()=>{
+    document.getElementById('clk').textContent = new Date().toLocaleTimeString('en-IN');
+  }, 1000);
+}
+
+// ── DATA ──────────────────────────────────────────
+async function loadDelegates() {
+  try {
+    const r = await fetch(API + '/api/admin?action=delegates', {
+      headers: { 'x-admin-pass': PASS }
+    });
+    const data = await r.json();
+    if (data.ok) {
+      delegates = data.delegates;
+      buildCommitteeFilter();
+      renderTable();
+    }
+  } catch(e) { showToast('Failed to load delegates', 'err'); }
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch(API + '/api/admin?action=stats', { headers:{'x-admin-pass':PASS} });
+    const data = await r.json();
+    if (data.ok) {
+      document.getElementById('stTotal').textContent = data.total;
+      document.getElementById('stIn').textContent = data.checkedIn;
+      document.getElementById('stOut').textContent = data.checkedOut;
+      document.getElementById('stPend').textContent = data.total - data.checkedIn;
+    }
+  } catch(e) {}
+}
+
+async function loadLog() {
+  try {
+    const r = await fetch(API + '/api/admin?action=log', { headers:{'x-admin-pass':PASS} });
+    const data = await r.json();
+    if (data.ok) { logData = data.log; renderLog(); }
+  } catch(e) {}
+}
+
+// ── TABLE RENDER ──────────────────────────────────
+function buildCommitteeFilter() {
+  const comms = [...new Set(delegates.map(d=>d.committee).filter(Boolean))].sort();
+  const sel = document.getElementById('filterComm');
+  sel.innerHTML = '<option value="all">All Committees</option>' +
+    comms.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function renderTable() {
+  const q = document.getElementById('searchIn').value.trim().toLowerCase();
+  const fs = document.getElementById('filterStatus').value;
+  const fc = document.getElementById('filterComm').value;
+
+  let rows = delegates.filter(d => {
+    if (q && !`${d.id} ${d.name} ${d.phone} ${d.committee} ${d.portfolio}`.toLowerCase().includes(q)) return false;
+    if (fc !== 'all' && d.committee !== fc) return false;
+    if (fs === 'in' && !d.checkin_time) return false;
+    if (fs === 'out' && !d.checkout_time) return false;
+    if (fs === 'none' && d.checkin_time) return false;
+    return true;
+  });
+
+  document.getElementById('delBody').innerHTML = rows.map(d => {
+    const ciB = d.checkin_time
+      ? `<span class="ci-badge ci-in">✓ ${d.checkin_time}</span>`
+      : `<span class="ci-badge ci-none">—</span>`;
+    const coB = d.checkout_time
+      ? `<span class="ci-badge ci-out">✓ ${d.checkout_time}</span>`
+      : `<span class="ci-badge ci-none">—</span>`;
+
+    const inBtn = d.checkin_time
+      ? `<button class="abtn2 b-undo" onclick="undoCI('${d.id}')">Undo In</button>`
+      : `<button class="abtn2 b-in" onclick="doCI('${d.id}')">Check In</button>`;
+    const outBtn = d.checkout_time
+      ? `<button class="abtn2 b-undo" onclick="undoCO('${d.id}')">Undo Out</button>`
+      : `<button class="abtn2 b-out" onclick="doCO('${d.id}')">Check Out</button>`;
+
+    return `<tr id="row-${d.id}">
+      <td style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:.65rem">${d.id}</td>
+      <td style="font-weight:600;white-space:nowrap">${d.name}</td>
+      <td style="color:var(--muted)">${d.class_name||'—'}</td>
+      <td style="color:var(--muted)">${d.committee||'—'}</td>
+      <td style="font-size:.68rem;color:var(--white);max-width:160px">${d.portfolio||'—'}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--muted)">${d.phone||'—'}</td>
+      <td>${ciB}</td>
+      <td>${coB}</td>
+      <td><div class="act-btns">${inBtn}${outBtn}<button class="abtn2 b-edit" onclick="openEdit('${d.id}')">Edit</button></div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px">No delegates match the filter.</td></tr>`;
+}
+
+// ── CHECK-IN / CHECK-OUT ──────────────────────────
+async function doCI(id) {
+  const r = await adminPost('checkin', { id });
+  if (r.ok) { updateLocal(r.delegate); showToast(`✅ ${r.delegate.name} checked in`,'ok'); loadStats(); loadLog(); }
+}
+async function doCO(id) {
+  const r = await adminPost('checkout', { id });
+  if (r.ok) { updateLocal(r.delegate); showToast(`🚪 ${r.delegate.name} checked out`,'ok'); loadStats(); loadLog(); }
+}
+async function undoCI(id) {
+  const r = await adminPost('undo-checkin', { id });
+  if (r.ok) { updateLocal(r.delegate); showToast(`↩ Check-in undone for ${r.delegate.name}`,'ok'); loadStats(); }
+}
+async function undoCO(id) {
+  const r = await adminPost('undo-checkout', { id });
+  if (r.ok) { updateLocal(r.delegate); showToast(`↩ Check-out undone for ${r.delegate.name}`,'ok'); loadStats(); }
+}
+
+function updateLocal(d) {
+  const idx = delegates.findIndex(x=>x.id===d.id);
+  if (idx > -1) delegates[idx] = d;
+  renderTable();
+}
+
+async function adminPost(action, body) {
+  try {
+    const r = await fetch(`${API}/api/admin?action=${action}`, {
+      method:'POST', headers:{'Content-Type':'application/json','x-admin-pass':PASS},
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (!r.ok) showToast(data.error||'Error','err');
+    return data;
+  } catch(e) { showToast('Network error','err'); return {}; }
+}
+
+// ── EDIT MODAL ────────────────────────────────────
+function openEdit(id) {
+  const d = delegates.find(x=>x.id===id);
+  if (!d) return;
+  document.getElementById('editId').value = d.id;
+  document.getElementById('editName').value = d.name||'';
+  document.getElementById('editClass').value = d.class_name||'';
+  document.getElementById('editComm').value = d.committee||'';
+  document.getElementById('editPort').value = d.portfolio||'';
+  document.getElementById('editPhone').value = d.phone||'';
+  document.getElementById('editEmail').value = d.email||'';
+  document.getElementById('editMsg').classList.remove('show');
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal() { document.getElementById('editModal').classList.remove('open'); }
+
+async function saveEdit() {
+  const id = document.getElementById('editId').value;
+  const body = {
+    id,
+    name: document.getElementById('editName').value,
+    class_name: document.getElementById('editClass').value,
+    committee: document.getElementById('editComm').value,
+    portfolio: document.getElementById('editPort').value,
+    phone: document.getElementById('editPhone').value,
+    email: document.getElementById('editEmail').value,
+  };
+  try {
+    const r = await fetch(`${API}/api/admin?action=update`, {
+      method:'PATCH', headers:{'Content-Type':'application/json','x-admin-pass':PASS},
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (data.ok) {
+      updateLocal(data.delegate);
+      document.getElementById('editMsg').classList.add('show');
+      buildCommitteeFilter();
+      setTimeout(closeModal, 1500);
+    } else { showToast(data.error||'Error saving','err'); }
+  } catch(e) { showToast('Network error','err'); }
+}
+
+// ── ADD DELEGATE ──────────────────────────────────
+async function addDelegate() {
+  const id = document.getElementById('nid').value.trim();
+  const name = document.getElementById('nname').value.trim();
+  if (!id || !name) { showToast('ID and Name are required','err'); return; }
+  const body = {
+    id, name,
+    class_name: document.getElementById('nclass').value.trim(),
+    committee: document.getElementById('ncomm').value.trim(),
+    portfolio: document.getElementById('nport').value.trim(),
+    phone: document.getElementById('nphone').value.trim(),
+    email: document.getElementById('nemail').value.trim(),
+  };
+  try {
+    const r = await fetch(`${API}/api/admin?action=add`, {
+      method:'POST', headers:{'Content-Type':'application/json','x-admin-pass':PASS},
+      body: JSON.stringify(body)
+    });
+    const data = await r.json();
+    if (data.ok) {
+      delegates.push(data.delegate);
+      renderTable(); buildCommitteeFilter(); loadStats();
+      document.getElementById('addMsg').classList.add('show');
+      ['nid','nname','nclass','ncomm','nport','nphone','nemail'].forEach(f=>document.getElementById(f).value='');
+      setTimeout(()=>document.getElementById('addMsg').classList.remove('show'),3000);
+    } else { showToast(data.error||'Error adding','err'); }
+  } catch(e) { showToast('Network error','err'); }
+}
+
+// ── LOG ───────────────────────────────────────────
+function setLogF(f, btn) {
+  logFilter = f;
+  document.querySelectorAll('.lfbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLog();
+}
+function renderLog() {
+  const rows = logFilter==='all' ? logData : logData.filter(e=>e.action===logFilter);
+  document.getElementById('logCount').textContent = rows.length + ' entries';
+  document.getElementById('logBody').innerHTML = rows.map((e,i)=>`
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-weight:600">${e.delegate_name}</td>
+      <td style="color:var(--muted);font-size:.65rem">${e.committee}</td>
+      <td style="color:var(--muted)">${e.class_name}</td>
+      <td><span class="ci-badge ${e.action==='CHECK-IN'?'ci-in':'ci-out'}">${e.action}</span></td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:.65rem;color:var(--green)">${new Date(e.timestamp).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</td>
+    </tr>`).join('') || `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No entries yet.</td></tr>`;
+}
+
+// ── TABS ──────────────────────────────────────────
+function setTab(name, btn) {
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-delegates').style.display = name==='delegates'?'block':'none';
+  document.getElementById('sec-log').style.display = name==='log'?'block':'none';
+  document.getElementById('sec-add').style.display = name==='add'?'block':'none';
+  if (name==='log') loadLog();
+}
+
+// ── EXPORT ───────────────────────────────────────
+function exportCSV() {
+  const rows = [['ID','Name','Class','Committee','Portfolio','Phone','Email','Check-In','Check-Out']];
+  delegates.forEach(d=>rows.push([d.id,d.name,d.class_name,d.committee,d.portfolio,d.phone,d.email,d.checkin_time||'',d.checkout_time||'']));
+  const csv = rows.map(r=>r.map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download = 'SPSMUN3_Delegates_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ── TOAST ─────────────────────────────────────────
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  clearTimeout(window._toastTO);
+  window._toastTO = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
